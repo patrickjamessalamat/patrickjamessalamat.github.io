@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { languageColors, projectCount, projects } from '../data/projects';
+import { categories, countProjects, languageColors, projectCount, projects } from '../data/projects';
 import { site } from '../data/site';
 
 const languages = [...new Set(projects.map((project) => project.language))].sort();
@@ -12,6 +12,7 @@ const rows = projects.map((project) => ({
   project,
   search: [
     project.title,
+    project.category,
     ...(project.description ?? []),
     ...(project.items ?? []).flatMap((item) => [item.name, ...item.description, ...(item.tags ?? [])]),
     ...project.tags,
@@ -22,6 +23,15 @@ const rows = projects.map((project) => ({
     .trim()
     .toLowerCase(),
 }));
+
+const groups = categories
+  .map((category) => ({
+    category,
+    slug: category.toLowerCase(), // the tab's address, e.g. #corporate
+    rows: rows.filter(({ project }) => project.category === category),
+    count: countProjects(projects.filter((project) => project.category === category)),
+  }))
+  .filter((group) => group.rows.length > 0);
 ---
 
 <BaseLayout
@@ -59,98 +69,219 @@ const rows = projects.map((project) => ({
       </select>
     </div>
 
-    <ul>
-      {rows.map(({ project, search }) => (
-        <li
-          class="project-row border-b border-line py-6"
-          data-search={search}
-          data-lang={project.language}
-        >
-          <div class="flex flex-wrap items-center gap-2">
-            {project.icon && <img src={`${import.meta.env.BASE_URL}${project.icon}`} alt="" width="20" height="20" class="h-5 w-5 shrink-0 rounded" />}
-            <h2 class="text-xl font-semibold">
-              {project.repoUrl || project.demoUrl ? (
-                <a href={project.repoUrl ?? project.demoUrl} target="_blank" rel="noopener noreferrer">
-                  {project.title}
-                </a>
-              ) : (
-                project.title
-              )}
-            </h2>
-            <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{project.visibility ?? 'Public'}</span>
-            {project.items && project.items.length > 0 && (
-              <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">
-                {project.items.length} {project.items.length === 1 ? 'project' : 'projects'}
-              </span>
-            )}
-          </div>
-          <div class="mt-1 grid max-w-[640px] gap-2">
-            {project.description?.map((paragraph) => (
-              <p class="text-sm text-muted" set:html={paragraph} />
-            ))}
-          </div>
-          {/* Nested timeline, matching the multi-role companies on the Experience page */}
-          {project.items && project.items.length > 0 && (
-            <ol class="mt-3 grid max-w-[664px] gap-6 border-l border-line pl-6">
-              {project.items.map((item) => (
-                <li class="relative grid gap-2 before:absolute before:-left-[27px] before:top-1.5 before:h-2.5 before:w-2.5 before:rounded-full before:border-2 before:border-canvas before:bg-muted before:content-['']">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="text-sm font-semibold">
-                      {item.demoUrl ? (
-                        <a href={item.demoUrl} target="_blank" rel="noopener noreferrer">{item.name}</a>
-                      ) : (
-                        item.name
-                      )}
-                    </h3>
-                    {item.visibility && (
-                      <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{item.visibility}</span>
-                    )}
-                    {item.repoUrl && (
-                      <a class="text-xs font-medium text-muted" href={item.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
-                    )}
-                  </div>
-                  {item.description.map((paragraph) => (
-                    <p class="text-sm text-muted" set:html={paragraph} />
-                  ))}
-                  {item.tags && item.tags.length > 0 && (
-                    <ul class="flex flex-wrap gap-1.5">
-                      {item.tags.map((tag) => (
-                        <li class="topic">{tag}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-          <ul class="mt-2 flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <li class="topic">{tag}</li>
-            ))}
-          </ul>
-          <div class="mt-3 flex items-center gap-4 text-xs text-muted">
-            <span class="inline-flex items-center gap-[5px]">
-              <span
-                class="inline-block h-3 w-3 rounded-full"
-                style={`background:${languageColors[project.language] ?? '#8b949e'}`}
-                aria-hidden="true"
-              ></span>
-              {project.language}
-            </span>
-            {project.repoUrl && (
-              <a class="font-medium" href={project.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <!-- Without JavaScript the tabs go away and every group shows under its heading -->
+    <noscript>
+      <style is:inline>
+        .project-tabs { display: none !important; }
+        .project-group { display: block !important; }
+        .project-group-heading { display: flex !important; }
+      </style>
+    </noscript>
 
-    <p id="no-results" hidden class="py-8 text-center text-muted">
-      No projects match your search.
+    <!-- Underlined tabs, like GitHub's profile nav. Each is a link to its own hash. -->
+    <div class="project-tabs mt-4 flex border-b border-line" role="tablist" aria-label="Project type">
+      {groups.map((group, index) => (
+        <a
+          id={`tab-${group.slug}`}
+          href={`#${group.slug}`}
+          role="tab"
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`panel-${group.slug}`}
+          tabindex={index === 0 ? 0 : -1}
+          data-tab={group.slug}
+          class="-mb-px flex items-center gap-2 rounded-t-md border-b-2 border-transparent px-4 py-2.5 text-sm text-fg hover:border-line hover:no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-selected:border-[var(--tab-active-color)] aria-selected:font-semibold"
+        >
+          {group.category}
+          <span data-count class="rounded-full bg-muted/20 px-2 text-xs font-medium leading-[18px] text-fg">{group.count}</span>
+        </a>
+      ))}
+    </div>
+
+    {groups.map((group, index) => (
+      <section
+        id={`panel-${group.slug}`}
+        class:list={['project-group', index > 0 && 'hidden']}
+        role="tabpanel"
+        aria-labelledby={`tab-${group.slug}`}
+        data-panel={group.slug}
+        data-label={group.category}
+      >
+        <div class="project-group-heading mt-8 hidden items-baseline gap-2 border-b border-line pb-2">
+          <h2 class="text-lg font-semibold">{group.category}</h2>
+          <span class="rounded-full bg-muted/20 px-2 text-xs font-medium leading-[18px] text-fg">{group.count}</span>
+        </div>
+        <ul>
+          {group.rows.map(({ project, search }) => (
+            <li
+              class="project-row border-b border-line py-6"
+              data-search={search}
+              data-lang={project.language}
+              data-size={countProjects([project])}
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                {project.icon && <img src={`${import.meta.env.BASE_URL}${project.icon}`} alt="" width="20" height="20" class="h-5 w-5 shrink-0 rounded" />}
+                <h3 class="text-xl font-semibold">
+                  {project.repoUrl || project.demoUrl ? (
+                    <a href={project.repoUrl ?? project.demoUrl} target="_blank" rel="noopener noreferrer">
+                      {project.title}
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </h3>
+                <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{project.visibility ?? 'Public'}</span>
+                {project.items && project.items.length > 0 && (
+                  <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">
+                    {project.items.length} {project.items.length === 1 ? 'project' : 'projects'}
+                  </span>
+                )}
+              </div>
+              <div class="mt-1 grid max-w-[640px] gap-2">
+                {project.description?.map((paragraph) => (
+                  <p class="text-sm text-muted" set:html={paragraph} />
+                ))}
+              </div>
+              {project.image && (
+                <img
+                  src={`${import.meta.env.BASE_URL}${project.image.src}`}
+                  alt={project.image.alt}
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  class="mt-3 h-auto w-full max-w-[480px] rounded-md border border-line"
+                />
+              )}
+              {/* Nested timeline, matching the multi-role companies on the Experience page */}
+              {project.items && project.items.length > 0 && (
+                <ol class="mt-3 grid max-w-[664px] gap-6 border-l border-line pl-6">
+                  {project.items.map((item) => (
+                    <li class="relative grid gap-2 before:absolute before:-left-[27px] before:top-1.5 before:h-2.5 before:w-2.5 before:rounded-full before:border-2 before:border-canvas before:bg-muted before:content-['']">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="text-sm font-semibold">
+                          {item.demoUrl ? (
+                            <a href={item.demoUrl} target="_blank" rel="noopener noreferrer">{item.name}</a>
+                          ) : (
+                            item.name
+                          )}
+                        </h4>
+                        {item.visibility && (
+                          <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{item.visibility}</span>
+                        )}
+                        {item.repoUrl && (
+                          <a class="text-xs font-medium text-muted" href={item.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
+                        )}
+                      </div>
+                      {item.description.map((paragraph) => (
+                        <p class="text-sm text-muted" set:html={paragraph} />
+                      ))}
+                      {item.tags && item.tags.length > 0 && (
+                        <ul class="flex flex-wrap gap-1.5">
+                          {item.tags.map((tag) => (
+                            <li class="topic">{tag}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <ul class="mt-2 flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <li class="topic">{tag}</li>
+                ))}
+              </ul>
+              <div class="mt-3 flex items-center gap-4 text-xs text-muted">
+                <span class="inline-flex items-center gap-[5px]">
+                  <span
+                    class="inline-block h-3 w-3 rounded-full"
+                    style={`background:${languageColors[project.language] ?? '#8b949e'}`}
+                    aria-hidden="true"
+                  ></span>
+                  {project.language}
+                </span>
+                {project.repoUrl && (
+                  <a class="font-medium" href={project.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <div role="status" class="text-center text-sm text-muted">
+      <p id="no-results" hidden class="py-8"></p>
+    </div>
+    <p id="other-tab" hidden class="pb-8 text-center">
+      <button
+        type="button"
+        class="cursor-pointer rounded-md border border-line bg-canvas-subtle px-3 py-[5px] text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      ></button>
     </p>
   </div>
 
   <script>
+    const tabs = () => [...document.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const panels = () => [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+    const matchCount = (panel: HTMLElement) =>
+      [...panel.querySelectorAll<HTMLElement>('.project-row:not([hidden])')].reduce(
+        (total, row) => total + Number(row.dataset.size),
+        0,
+      );
+
+    // Tab counts follow the filters. When the open tab has no match but another
+    // one does, say so and offer to switch.
+    const updateMatches = () => {
+      const message = document.querySelector<HTMLElement>('#no-results');
+      const other = document.querySelector<HTMLElement>('#other-tab');
+      const button = other?.querySelector('button');
+      if (!message || !other || !button) return;
+
+      for (const panel of panels()) {
+        const count = document.querySelector(`[data-tab="${panel.dataset.panel}"] [data-count]`);
+        if (count) count.textContent = String(matchCount(panel));
+      }
+
+      const open = panels().find((panel) => !panel.classList.contains('hidden'));
+      const openIsEmpty = !!open && matchCount(open) === 0;
+      const elsewhere = openIsEmpty ? panels().find((panel) => matchCount(panel) > 0) : undefined;
+
+      message.hidden = !openIsEmpty;
+      message.textContent = !openIsEmpty
+        ? ''
+        : elsewhere
+          ? `No ${open.dataset.label} projects match, but ${matchCount(elsewhere)} in ${elsewhere.dataset.label} ${matchCount(elsewhere) === 1 ? 'does' : 'do'}.`
+          : 'No projects match your search.';
+      other.hidden = !elsewhere;
+      if (elsewhere) {
+        button.textContent = `Show ${elsewhere.dataset.label}`;
+        button.dataset.target = elsewhere.dataset.panel;
+      }
+    };
+
+    const selectTab = (slug: string | undefined) => {
+      for (const tab of tabs()) {
+        const selected = tab.dataset.tab === slug;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const panel of panels()) panel.classList.toggle('hidden', panel.dataset.panel !== slug);
+      updateMatches();
+    };
+
+    // An address without a known tab opens the first one
+    const selectFromAddress = () => {
+      const all = tabs();
+      if (all.length === 0) return;
+      const slug = location.hash.slice(1);
+      selectTab((all.find((tab) => tab.dataset.tab === slug) ?? all[0]).dataset.tab);
+    };
+
+    // Back, Forward and hand-typed hashes. Bound once: window outlives page swaps.
+    window.addEventListener('popstate', selectFromAddress);
+    window.addEventListener('hashchange', selectFromAddress);
+
     // Re-runs after every client-side navigation; bails out when the
     // current page is not the Projects page.
     document.addEventListener('astro:page-load', () => {
@@ -159,24 +290,59 @@ const rows = projects.map((project) => ({
       if (!search || !lang) return;
 
       const rows = [...document.querySelectorAll<HTMLElement>('.project-row')];
-      const empty = document.querySelector<HTMLElement>('#no-results');
 
       const applyFilter = () => {
         const query = search.value.trim().toLowerCase();
         const language = lang.value;
-        let visible = 0;
         for (const row of rows) {
-          const matches =
+          row.hidden = !(
             (row.dataset.search ?? '').includes(query) &&
-            (language === 'all' || row.dataset.lang === language);
-          row.hidden = !matches;
-          if (matches) visible++;
+            (language === 'all' || row.dataset.lang === language)
+          );
         }
-        if (empty) empty.hidden = visible > 0;
+        updateMatches();
       };
 
       search.addEventListener('input', applyFilter);
       lang.addEventListener('change', applyFilter);
+
+      const all = tabs();
+      all.forEach((tab, index) => {
+        // The link itself puts the hash in the address, as a new history entry
+        tab.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (tab.getAttribute('aria-selected') === 'true') event.preventDefault();
+          else selectTab(tab.dataset.tab);
+        });
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === ' ') {
+            event.preventDefault();
+            tab.click();
+            return;
+          }
+          const next = {
+            ArrowRight: (index + 1) % all.length,
+            ArrowLeft: (index - 1 + all.length) % all.length,
+            Home: 0,
+            End: all.length - 1,
+          }[event.key];
+          if (next === undefined || event.metaKey || event.ctrlKey || event.altKey) return;
+          event.preventDefault();
+          // Arrowing through tabs replaces the entry, so Back isn't a long walk
+          history.replaceState(history.state, '', all[next].hash);
+          selectTab(all[next].dataset.tab);
+          all[next].focus();
+        });
+      });
+
+      document.querySelector<HTMLButtonElement>('#other-tab button')?.addEventListener('click', (event) => {
+        const slug = (event.currentTarget as HTMLButtonElement).dataset.target;
+        const target = all.find((tab) => tab.dataset.tab === slug);
+        target?.click();
+        target?.focus();
+      });
+
+      selectFromAddress();
     });
   </script>
 </BaseLayout>

@@ -14,8 +14,14 @@ export interface ProjectItem {
   visibility?: 'Web' | 'Desktop';
 }
 
+// The tabs on the Projects page, in this order; the first one opens by default
+export const categories = ['Corporate', 'Freelance'] as const;
+export type ProjectCategory = (typeof categories)[number];
+
 export interface Project {
   title: string;
+  category: ProjectCategory;
+  summary?: string; // short text for the pinned card; the Projects page shows the description
   description?: string[]; // omit on grouped entries that lead with items
   items?: ProjectItem[]; // sub-projects: names only on the pinned card, full detail on the Projects page
   language: string; // shown with a colored dot, like GitHub's repo language
@@ -23,7 +29,9 @@ export interface Project {
   demoUrl?: string;
   repoUrl?: string;
   pinned?: boolean; // pinned projects also appear on the Overview page
-  visibility?: 'Web' | 'Desktop';
+  visibility?: 'Web' | 'Desktop' | 'Mobile';
+  icon?: string; // app icon beside the title, relative to /public
+  image?: { src: string; alt: string }; // 1280x800 screen for the Projects page, relative to /public
 }
 
 // GitHub's language colors, shared by the pinned cards and the Projects page.
@@ -43,6 +51,7 @@ export const languageColors: Record<string, string> = {
 export const projects: Project[] = [
   {
     title: 'A Standalone Project',
+    category: 'Freelance',
     visibility: 'Web',
     description: [
       'What the project is and who it serves.',
@@ -58,6 +67,7 @@ export const projects: Project[] = [
     // A grouped entry: the card lists sub-project names, the Projects page
     // shows each one in full with a nested timeline.
     title: 'Grouped Work',
+    category: 'Corporate',
     visibility: 'Web',
     description: ['One sentence framing the group as a whole.'],
     items: [
@@ -79,7 +89,7 @@ export const projects: Project[] = [
 
 // Total shown by the nav tab, the Projects page header, and the Overview
 // heading. A grouped entry counts as its sub-projects, not as one container.
-export const projectCount = projects.reduce(
-  (total, project) => total + (project.items?.length ?? 1),
-  0,
-);
+export const countProjects = (list: Project[]) =>
+  list.reduce((total, project) => total + (project.items?.length ?? 1), 0);
+
+export const projectCount = countProjects(projects);
