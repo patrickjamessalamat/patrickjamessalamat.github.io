@@ -13,7 +13,7 @@ export const site = {
   bio: [
     'I’m Patrick, a software engineer with nine years of experience building web platforms and line-of-business systems, mostly in the .NET ecosystem. I care about clean architecture, maintainable code, and shipping things people actually use.',
     'I worked as a Senior Full-Stack .NET Engineer at Inchcape Digital, where I led the development of a configurable Umbraco CMS template that powered websites for global automotive brands and served as the Lead Backend Engineer for a SaaS deployment platform. Before that, I worked on enterprise SaaS healthcare software in Australia and spent eight years modernizing university systems in the Philippines. Lately I’ve been focused on AI engineering, building applications that combine solid software fundamentals with modern language models.',
-    'I now work as a freelance engineer. Peddy, Shipshape, YTA Studio and Daloy are products I designed and built, and you’ll find them pinned below.',
+    'I now work as a freelance engineer, designing and building web, mobile and desktop products. You’ll find some of my work pinned below.',
   ],
   careerStart: '2017-06', // first developer role; drives the years-of-experience count
   email: 'patrickjamessalamat11@gmail.com',
