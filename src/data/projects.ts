@@ -194,7 +194,7 @@ export const projects: Project[] = [
     description: [
       'Twelve production websites for ten global automotive brands across seven markets in Europe, Asia-Pacific, and Australasia — Mercedes-Benz, Lexus, BYD, Xpeng, Maxus, LDV, KGM, Deepal, Foton, and IM Used Cars. All built on a shared, highly configurable Umbraco CMS template that lets development teams and content editors launch and manage branded sites independently while keeping consistency across markets.',
     ],
-    demoUrl: '/projects',
+    demoUrl: '/projects/',
     visibility: 'Web',
     items: [
       {
@@ -291,7 +291,6 @@ export const projects: Project[] = [
     ],
     language: 'C#',
     tags: ['c#', 'win forms', 'ms sql', 'sqlite', 'rfid', 'dapper orm', 'sms api'],
-    demoUrl: '#',
   },
   {
     title: 'PATS 2.0: Personal Attendance Tracking System',
@@ -304,7 +303,6 @@ export const projects: Project[] = [
     ],
     language: 'C#',
     tags: ['c#', 'win forms', 'ms sql', 'dapper orm', 'biometric', 'fingerprint', 'attendance'],
-    demoUrl: '#',
   },
   {
     title: 'SII: Student Individual Inventory',

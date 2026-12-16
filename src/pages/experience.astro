@@ -13,7 +13,11 @@ const sections = [
 ].filter((section) => section.entries.length > 0);
 ---
 
-<BaseLayout title={`Experience · ${site.name}`} description={`Where ${site.name} has worked and studied.`}>
+<BaseLayout
+  title={`Experience · ${site.name}`}
+  description={`Work history of ${site.name}, from university systems in the Philippines to healthcare software and Umbraco sites for car brands at Inchcape Digital.`}
+  breadcrumb="Experience"
+>
   <div class="mx-auto max-w-[900px] px-4 py-8">
     <div class="border-b border-line pb-4">
       <h1 class="text-xl font-semibold">Experience</h1>

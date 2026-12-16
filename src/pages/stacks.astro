@@ -7,7 +7,11 @@ const totalItems = skills.reduce((sum, group) => sum + group.items.length, 0);
 const slug = (category: string) => category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
-<BaseLayout title={`Stacks · ${site.name}`} description={`Technologies and tools ${site.name} works with.`}>
+<BaseLayout
+  title={`Tech Stacks · ${site.name}`}
+  description={`The tech stack of ${site.name}: C#, ASP.NET Core, Umbraco, React, React Native, TypeScript, SQL databases, Azure and AI engineering tools.`}
+  breadcrumb="Tech Stacks"
+>
   <div class="mx-auto max-w-[1216px] px-4 py-8">
     <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
       <div>

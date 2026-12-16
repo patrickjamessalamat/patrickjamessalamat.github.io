@@ -10,7 +10,7 @@ Fork it, replace the contents of `src/data/`, and you have your own site.
 - Light/dark theme with a circular reveal transition, remembered across visits
 - Client-side navigation via Astro's `ClientRouter`
 - Content lives in typed data files; components never need editing
-- SEO built in — Open Graph and Twitter cards, JSON-LD `Person` schema, canonical URLs, `sitemap.xml`
+- SEO built in — Open Graph and Twitter cards, JSON-LD structured data (`Person`, `WebSite`, `ProfilePage`, project list, breadcrumbs), canonical URLs, `sitemap.xml`
 - Optional Google Analytics 4, active only on deployed builds
 
 ## Editing your content
@@ -25,7 +25,7 @@ cp src/data/site.example.ts src/data/site.ts
 
 | File | What it holds |
 | --- | --- |
-| `site.ts` | Name, handle, role, tagline, bio, contact details, socials, analytics IDs |
+| `site.ts` | Name, handle, role, tagline, search description, bio, contact details, socials, analytics IDs |
 | `projects.ts` | Project cards — description, tags, links, and optional nested sub-projects |
 | `experience.ts` | Work and education timeline, grouped by organisation |
 | `skills.ts` | Skill groups shown on the Stacks page |
@@ -33,7 +33,7 @@ cp src/data/site.example.ts src/data/site.ts
 
 Also replace these:
 
-- `public/images/profile.png` — your photo. Also the source for the favicon, generated on every build by `scripts/make-favicon.mjs`.
+- `public/images/profile.png` — your photo. Also the source for the favicon, the share card and the WebP sizes of the sidebar photo, generated on every build by `scripts/make-favicon.mjs`.
 - `public/resume.pdf` — the file behind the Download resume buttons
 - `public/images/certificates/` — certificate images referenced from `certifications.ts`
 - `public/robots.txt` — update the `Sitemap:` URL to your own domain
