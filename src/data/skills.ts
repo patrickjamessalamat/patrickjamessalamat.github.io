@@ -7,11 +7,16 @@ export interface SkillGroup {
 // ones share the second (see src/pages/stacks.astro).
 export const skills: SkillGroup[] = [
   {
-    category: 'Frontend',
+    category: 'Frontend & Mobile',
     items: [
       'JavaScript',
       'TypeScript',
       'React',
+      'React Native',
+      'Expo',
+      'Flutter',
+      'SwiftUI',
+      'Electron',
       'Vue.js',
       'Tailwind CSS',
       'Kendo UI',
@@ -30,8 +35,10 @@ export const skills: SkillGroup[] = [
       'MS SQL',
       'PostgreSQL',
       'MySQL',
+      'SQLite',
       'Redis',
       'C#',
+      'ASP.NET Core',
       'NHibernate',
       'Entity Framework Core',
       'VB.NET',
@@ -61,7 +68,7 @@ export const skills: SkillGroup[] = [
   },
   {
     category: 'AI Engineering',
-    items: ['Claude Code', 'Codex', 'GitHub Copilot', 'OpenAI', 'Anthropic'],
+    items: ['Claude Code', 'Codex', 'GitHub Copilot', 'OpenAI', 'Anthropic', 'Claude Agent SDK', 'MCP'],
   },
   {
     category: 'DevOps & Cloud',

@@ -1,7 +1,7 @@
-// Generates the favicon, the iOS home-screen icon, and the social share card
-// from the profile photo. Runs automatically before dev/build (see predev and
+// Generates the favicon, the iOS home-screen icon, the social share card, and
+// the WebP sizes of the sidebar photo from the profile photo. Runs automatically before dev/build (see predev and
 // prebuild in package.json), so replacing public/images/profile.png refreshes
-// all three. Every output is gitignored and rebuilt on each run.
+// all of them. Every output is gitignored and rebuilt on each run.
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 
@@ -66,11 +66,14 @@ const avatar = await sharp(square)
   .toBuffer();
 
 const fonts = 'DejaVu Sans, Liberation Sans, Segoe UI, Helvetica, Arial, sans-serif';
+// The text column runs from x=480 to a 60px right margin. The size assumes the
+// widest of these fonts (DejaVu Sans Bold, used in CI), so a long name still fits.
+const NAME_SIZE = Math.min(66, Math.floor((OG_W - 480 - 60) / (name.length * 0.64)));
 const card = Buffer.from(`
 <svg width="${OG_W}" height="${OG_H}" xmlns="http://www.w3.org/2000/svg">
   <rect width="${OG_W}" height="${OG_H}" fill="#0d1117"/>
   <rect width="${OG_W}" height="8" fill="#58a6ff"/>
-  <text x="480" y="270" font-family="${fonts}" font-size="66" font-weight="700" fill="#e6edf3">${escapeXml(name)}</text>
+  <text x="480" y="270" font-family="${fonts}" font-size="${NAME_SIZE}" font-weight="700" fill="#e6edf3">${escapeXml(name)}</text>
   <text x="480" y="335" font-family="${fonts}" font-size="34" fill="#8b949e">${escapeXml(role)}</text>
   <text x="480" y="410" font-family="${fonts}" font-size="28" fill="#58a6ff">${escapeXml(siteUrl)}</text>
 </svg>
@@ -81,4 +84,15 @@ await sharp(card)
   .png()
   .toFile('public/og.png');
 
-console.log(`images: ${SRC} -> favicon.png, apple-touch-icon.png, og.png (${OG_W}x${OG_H})`);
+// 4. Sidebar photo — small WebP sizes, referenced from src/components/Sidebar.astro.
+const PHOTO_SIZES = [320, 640];
+for (const size of PHOTO_SIZES) {
+  await sharp(square)
+    .resize(size, size)
+    .webp({ quality: 80 })
+    .toFile(SRC.replace(/\.\w+$/, `-${size}.webp`));
+}
+
+console.log(
+  `images: ${SRC} -> favicon.png, apple-touch-icon.png, og.png (${OG_W}x${OG_H}), profile WebP (${PHOTO_SIZES.join(', ')})`,
+);

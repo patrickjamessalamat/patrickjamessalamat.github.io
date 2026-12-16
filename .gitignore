@@ -4,6 +4,7 @@ dist/
 public/favicon.png
 public/apple-touch-icon.png
 public/og.png
+public/images/profile-*.webp
 # generated types
 .astro/
 

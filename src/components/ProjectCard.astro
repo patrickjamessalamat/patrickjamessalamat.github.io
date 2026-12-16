@@ -11,6 +11,7 @@ const dotColor = languageColors[project.language] ?? '#8b949e';
 const titleUrl = project.repoUrl ?? project.demoUrl;
 const visibility = project.visibility ?? 'Public';
 const itemCount = project.items?.length ?? 0;
+const paragraphs = project.summary ? [project.summary] : project.description;
 ---
 
 <article class="box box-interactive flex flex-col gap-2 p-4">
@@ -25,6 +26,7 @@ const itemCount = project.items?.length ?? 0;
       <span class="font-semibold">{project.title}</span>
     )}
     <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{visibility}</span>
+    <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">{project.category}</span>
     {itemCount > 0 && (
       <span class="rounded-full border border-line px-[7px] text-xs leading-[18px] text-muted">
         {itemCount} {itemCount === 1 ? 'project' : 'projects'}
@@ -32,11 +34,11 @@ const itemCount = project.items?.length ?? 0;
     )}
   </div>
   <div class="flex flex-1 flex-col gap-2">
-    {project.description?.map((paragraph) => (
+    {paragraphs?.map((paragraph) => (
       <p class="text-xs text-muted" set:html={paragraph} />
     ))}
-    {/* Grouped entries list only their sub-project names here; the Projects page carries the detail. */}
-    {project.items && project.items.length > 0 && (
+    {/* Grouped entries without a summary list their sub-project names here; the Projects page carries the detail. */}
+    {!project.summary && project.items && project.items.length > 0 && (
       <ul class="grid gap-1.5 border-l border-line pl-4 text-xs text-muted">
         {project.items.map((item) => (
           <li class="relative before:absolute before:-left-[19px] before:top-[5px] before:h-1.5 before:w-1.5 before:rounded-full before:border-2 before:border-canvas before:bg-muted before:content-['']">

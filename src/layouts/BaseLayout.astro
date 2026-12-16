@@ -9,12 +9,16 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean; // for pages that should never be indexed, e.g. 404
+  breadcrumb?: string; // this page's name in the Home > Page trail, for inner pages
+  schema?: Record<string, unknown>[]; // page-specific schema.org nodes, added to the shared graph
 }
 
 const {
-  title = `${site.name} (${site.handle})`,
-  description = site.tagline,
+  title = `${site.name} | ${site.role}`,
+  description = site.description,
   noindex = false,
+  breadcrumb,
+  schema = [],
 } = Astro.props;
 
 // 16x16 octicon-style paths for the tab icons
@@ -82,19 +86,38 @@ const ogImage = absolute('og.png');
 // Schema.org wants the person, not the branded card.
 const personImage = absolute(site.avatar);
 
-// Structured data so search engines can render a knowledge-panel style result.
+// Structured data that tells search engines who this site is about. The @id
+// values are stable, so nodes on every page refer to the same person and site.
+const homeUrl = absolute('');
 const personSchema = {
-  '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': `${homeUrl}#person`,
   name: site.name,
-  url: Astro.site?.href ?? canonical,
+  alternateName: site.alternateNames,
+  url: homeUrl,
   image: personImage,
   jobTitle: site.role,
+  description: site.description,
+  knowsAbout: site.knowsAbout,
   email: `mailto:${site.email}`,
   telephone: site.phone,
-  address: { '@type': 'PostalAddress', addressCountry: site.location },
+  address: { '@type': 'PostalAddress', addressCountry: site.countryCode },
   sameAs: site.socials.map((social) => social.url),
 };
+
+const breadcrumbSchema = breadcrumb && {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+    { '@type': 'ListItem', position: 2, name: breadcrumb, item: canonical },
+  ],
+};
+
+// "<" is escaped so no text in the data can close the script element early.
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [personSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...schema],
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -130,7 +153,7 @@ const personSchema = {
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" type="application/xml" href={`${base}sitemap.xml`} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
+    <script type="application/ld+json" is:inline set:html={structuredData} />
     <script is:inline>
       // Apply the stored theme before first paint to avoid a flash
       const storedTheme = localStorage.getItem('theme');

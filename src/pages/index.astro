@@ -4,9 +4,32 @@ import Sidebar from '../components/Sidebar.astro';
 import Readme from '../components/Readme.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 import Projects from '../components/Projects.astro';
+import { site } from '../data/site';
+
+const homeUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
+
+const schema = [
+  {
+    '@type': 'WebSite',
+    '@id': `${homeUrl}#website`,
+    url: homeUrl,
+    name: site.name,
+    alternateName: site.alternateNames,
+    inLanguage: 'en',
+    publisher: { '@id': `${homeUrl}#person` },
+  },
+  {
+    '@type': 'ProfilePage',
+    '@id': `${homeUrl}#profile`,
+    url: homeUrl,
+    name: `${site.name} | ${site.role}`,
+    isPartOf: { '@id': `${homeUrl}#website` },
+    mainEntity: { '@id': `${homeUrl}#person` },
+  },
+];
 ---
 
-<BaseLayout title="Patrick Salamat - AI & .NET Software Engineer">
+<BaseLayout schema={schema}>
   <div class="mx-auto grid max-w-[1216px] grid-cols-1 gap-6 px-4 py-6 md:grid-cols-[296px_minmax(0,1fr)]">
     <Sidebar />
     {/* grid-cols-1 compiles to minmax(0,1fr). Without an explicit track the
